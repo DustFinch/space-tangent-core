@@ -13,6 +13,44 @@ public sealed class AccuracyImportTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public void ExplicitSpiceAxesPreserveJ2000DirectionsAtOuterSystemDistances(bool bigEndian)
+    {
+        var root = Directory.CreateTempSubdirectory("st-spice-axes-");
+        try
+        {
+            string path = Path.Combine(root.FullName, "distant.bsp");
+            File.WriteAllBytes(path, Kernel(bigEndian, 1e9));
+            File.WriteAllText(Path.Combine(root.FullName, "probe.ssc"), """
+                "Distant Probe" "Sol" {
+                    # The normal SSC ecliptic convention uses a rounded obliquity.
+                    # Explicit SPICE ECLIPJ2000 axes retain a J2000 round trip at large distances.
+                    OrbitFrame { TwoVector {
+                        Center "SSB"
+                        Primary { Axis "x" ConstantVector { Vector [1 0 0] Frame { EquatorJ2000 {} } } }
+                        Secondary { Axis "y" ConstantVector {
+                            Vector [0 0.91748206206918181 0.39777715593191371] Frame { EquatorJ2000 {} }
+                        } }
+                    } }
+                    SpiceOrbit { Kernel "distant.bsp" Target "3031" Origin "0" BoundingRadius 10000000000 }
+                }
+                """);
+            var definition = Assert.Single(SscBodyCatalogue.Load(root.FullName));
+            var kernel = new SpkKernel(path);
+            foreach (double seconds in new[] { .001, 5, 9.999 })
+            {
+                var epoch = JulianInstant.FromTdbSeconds(seconds);
+                Assert.True(kernel.TryState(3031, 0, epoch, out var native));
+                var imported = definition.Sample(epoch)!.Value;
+                Assert.InRange((imported.PositionKilometers - native.PositionKilometers).Length, 0, 1e-5);
+                Assert.Equal(native.VelocityKilometersPerSecond, imported.VelocityKilometersPerSecond);
+            }
+        }
+        finally { root.Delete(true); }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public void SyntheticChebyshevKernelsSupportBothByteOrdersAndQuotedParentheses(bool bigEndian)
     {
         var root = Directory.CreateTempSubdirectory("st-kernel-");
@@ -84,7 +122,7 @@ public sealed class AccuracyImportTests
         finally { root.Delete(true); }
     }
 
-    private static byte[] Kernel(bool bigEndian)
+    private static byte[] Kernel(bool bigEndian, double scale = 1)
     {
         byte[] bytes = new byte[4096];
         Encoding.ASCII.GetBytes("DAF/SPK ").CopyTo(bytes, 0);
@@ -94,7 +132,7 @@ public sealed class AccuracyImportTests
         Number(1048, 0); Number(1056, 10);
         Integer(1064, 3031); Integer(1068, 0); Integer(1072, 1); Integer(1076, 2);
         Integer(1080, 385); Integer(1084, 393);
-        double[] data = [5, 5, 1, 2, 3, 0, 10, 5, 1];
+        double[] data = [5, 5, scale, 2 * scale, 3 * scale, 0, 10, 5, 1];
         for (int i = 0; i < data.Length; i++) Number(3072 + i * 8, data[i]);
         return bytes;
 
