@@ -16,9 +16,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
           dotnet-version: 8.0.x
@@ -26,7 +26,7 @@ jobs:
       # The public JPL file is pinned by SHA-256, so the data-backed tests run without private archives.
       - name: Restore DE440 from cache
         id: de440
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: .ci/de440.440
           key: de440-${{ env.DE440_SHA256 }}
@@ -50,7 +50,7 @@ jobs:
           SPACETANGENT_DE440: ${{ github.workspace }}/.ci/de440.440
         run: dotnet test SpaceTangent.Core.sln --no-build -c Release --logger "console;verbosity=normal"
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: dotnet tool restore
@@ -67,7 +67,7 @@ jobs:
             --require SpaceTangent.Core --require SpaceTangent.Contracts \
             --minimum SpaceTangent.Contracts=95 --output .ci/coverage/summary.json \
             --markdown-output "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: public-core-coverage
@@ -78,9 +78,9 @@ jobs:
     # The committed SGP4 and Earth orientation fixtures must be reproducible from the pinned public tools.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
