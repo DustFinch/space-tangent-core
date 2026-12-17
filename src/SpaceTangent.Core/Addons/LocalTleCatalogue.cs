@@ -73,7 +73,7 @@ public static class LocalTleCatalogue
         }
 
         var satellites = new List<LocalTleSatellite>();
-        foreach (var group in entries.GroupBy(entry => entry.Elements.CatalogNumber, StringComparer.Ordinal))
+        foreach (var group in entries.GroupBy(entry => new ObjectId($"norad/{entry.Elements.CatalogNumber}")))
         {
             cancellation.ThrowIfCancellationRequested();
             string[] aliases = group.SelectMany(entry => new[] { entry.Name, entry.Group })
@@ -102,7 +102,7 @@ public static class LocalTleCatalogue
     public static void ValidateGroup(string path, CancellationToken cancellation = default)
     {
         var entries = new List<Entry>();
-        ReadFile(path, entries, message => throw new InvalidDataException(message), cancellation);
+        ReadFile(path, entries, message => throw new InvalidDataException(message), cancellation, strictNames: true);
         if (entries.Count == 0)
             throw new InvalidDataException("The response contains no TLE records.");
         foreach (Entry entry in entries)
@@ -113,7 +113,8 @@ public static class LocalTleCatalogue
         }
     }
 
-    private static void ReadFile(string path, List<Entry> entries, Action<string>? warning, CancellationToken cancellation)
+    private static void ReadFile(string path, List<Entry> entries, Action<string>? warning, CancellationToken cancellation,
+        bool strictNames = false)
     {
         using FileStream file = AddonDependencies.OpenRead(path, MaximumBytes);
         if (file.Length > MaximumBytes)
@@ -158,6 +159,8 @@ public static class LocalTleCatalogue
             }
             if (first is not null)
                 Report("The preceding TLE is missing its second line.");
+            else if (strictNames && name is not null)
+                Report("The preceding satellite name has no element lines.");
             first = null;
             name = text.StartsWith("0 ", StringComparison.Ordinal) ? text[2..].Trim() : text;
             if (name.Length > 120)
@@ -165,6 +168,8 @@ public static class LocalTleCatalogue
         }
         if (first is not null)
             Report("The final TLE is missing its second line.");
+        else if (strictNames && name is not null)
+            Report("The final satellite name has no element lines.");
         if (nonempty && entries.Count == initialCount)
             throw new InvalidDataException($"No valid TLE pairs in {Path.GetFileName(path)}.");
 

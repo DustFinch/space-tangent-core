@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 using System.Globalization;
+using SpaceTangent.Contracts;
 using SpaceTangent.Core.Addons;
 using Xunit;
 
@@ -25,6 +26,36 @@ public sealed class LocalTleInputBoundaryTests : IDisposable
     public void CommentOnlyDownloadsCannotReplaceAnExistingGroup()
     {
         Assert.Throws<InvalidDataException>(() => LocalTleCatalogue.ValidateGroup(Write("# no records\n\n")));
+    }
+
+    [Theory]
+    [InlineData("0 NEXT\n")]
+    [InlineData("NEXT\n# incomplete download\n")]
+    [InlineData("NEXT\nANOTHER\n")]
+    public void ACompletePairDoesNotHideAnOrphanNameInADownload(string tail)
+    {
+        string path = Write($"Working\n{First}\n{Second}\n{tail}");
+        Assert.Throws<InvalidDataException>(() => LocalTleCatalogue.ValidateGroup(path));
+        Assert.Equal("Working", Assert.Single(LocalTleCatalogue.Load(_root.FullName)).Name);
+    }
+
+    [Fact]
+    public void PaddedNumbersShareOneOrbitAndResolveOldSceneIds()
+    {
+        static string Pair(string name, string number) =>
+            name + "\n" + Replace(First, 2, 5, number) + "\n" + Replace(Second, 2, 5, number) + "\n";
+        string path = Write(Pair("First", "00005") + Pair("Second", "    5") + Pair("Alpha", "A0005"));
+        LocalTleCatalogue.ValidateGroup(path);
+        var all = LocalTleCatalogue.Load(_root.FullName);
+        Assert.Equal(2, all.Count);
+        var numeric = Assert.Single(all, s => s.Id == new ObjectId("norad/00005"));
+        Assert.Equal("norad/5", numeric.Id.Value);
+        Assert.Contains("Second", numeric.Aliases);
+        Assert.Contains(all, s => s.Id.Value == "norad/A0005");
+        Assert.Equal("norad/0", new ObjectId("norad/00000").Value);
+        Assert.Equal("norad/0x", new ObjectId("norad/0x").Value);
+        Assert.Equal("hip/00005", new ObjectId("hip/00005").Value);
+        Assert.Equal("norad/00005", new FrameId("norad/00005").Value);
     }
 
     [Theory]
