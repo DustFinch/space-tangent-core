@@ -1,17 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AssemblyName>SpaceTangentNative</AssemblyName>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PublishAot>true</PublishAot>
     <NativeLib>Shared</NativeLib>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <RuntimeFrameworkVersion>8.0.33</RuntimeFrameworkVersion>
+    <RuntimeFrameworkVersion>10.0.16</RuntimeFrameworkVersion>
   </PropertyGroup>
   <ItemGroup>
     <KnownILCompilerPack Update="Microsoft.DotNet.ILCompiler">
-      <ILCompilerPackVersion Condition="'%(TargetFramework)' == 'net8.0'">8.0.33</ILCompilerPackVersion>
+      <ILCompilerPackVersion Condition="'%(TargetFramework)' == 'net10.0'">10.0.16</ILCompilerPackVersion>
     </KnownILCompilerPack>
     <ProjectReference Include="../SpaceTangent.Core/SpaceTangent.Core.csproj" />
   </ItemGroup>

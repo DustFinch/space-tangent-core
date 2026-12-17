@@ -12,9 +12,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
         with:
-          # global.json pins SDK 10; the tests target the .NET 8 runtime.
           global-json-file: global.json
-          dotnet-version: '8.0.x'
       - run: dotnet restore SpaceTangent.Core.sln --locked-mode
       - run: dotnet build SpaceTangent.Core.sln -c Release --no-restore
       - run: dotnet test tests/SpaceTangent.Core.Tests -c Release --no-build --logger trx
@@ -23,7 +21,7 @@ jobs:
           python-version: '3.12'
       - name: Test corpus, coverage reporting and pack CLI
         env:
-          ST_PACK_TOOL_DLL: ${{ github.workspace }}/tools/SpaceTangent.PackTool/bin/Release/net8.0/SpaceTangent.PackTool.dll
+          ST_PACK_TOOL_DLL: ${{ github.workspace }}/tools/SpaceTangent.PackTool/bin/Release/net10.0/SpaceTangent.PackTool.dll
         run: python -m unittest discover -s scripts/testing -p 'test_*.py'
 
   native-contracts:
@@ -33,7 +31,6 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
-          dotnet-version: '8.0.x'
       - run: dotnet restore tests/SpaceTangent.Native.Tests --locked-mode
       - run: dotnet test tests/SpaceTangent.Native.Tests -c Release --no-restore --logger trx
       - uses: actions/setup-python@v6
@@ -66,8 +63,8 @@ jobs:
           SPACETANGENT_DE440: ${{ github.workspace }}/.ci/de440.440
           ST_NATIVE_DLL: ${{ github.workspace }}/.ci/native/SpaceTangentNative.dll
         run: |
-          dotnet tool run coverlet -- tests/SpaceTangent.Native.Tests/bin/Release/net8.0/SpaceTangent.Native.Tests.dll `
-            --target dotnet --targetargs 'vstest tests/SpaceTangent.Native.Tests/bin/Release/net8.0/SpaceTangent.Native.Tests.dll /ResultsDirectory:.ci/native-coverage /Logger:trx' `
+          dotnet tool run coverlet -- tests/SpaceTangent.Native.Tests/bin/Release/net10.0/SpaceTangent.Native.Tests.dll `
+            --target dotnet --targetargs 'vstest tests/SpaceTangent.Native.Tests/bin/Release/net10.0/SpaceTangent.Native.Tests.dll /ResultsDirectory:.ci/native-coverage /Logger:trx' `
             --include '[SpaceTangentNative]*' '[SpaceTangent.UnityBinding]*' --exclude-by-file '**/obj/**' `
             --format cobertura --output .ci/native-coverage/coverage.xml
           if ($LASTEXITCODE -ne 0) { throw 'Native ABI acceptance failed.' }

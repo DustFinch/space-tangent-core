@@ -1,6 +1,6 @@
 # Contributing
 
-Use the .NET SDK selected by `global.json` and install the .NET 8 runtime for tests. The core and contracts build without Godot, Unity or Unreal.
+Use the .NET SDK selected by `global.json`. The core and contracts build without Godot, Unity or Unreal.
 
 ```sh
 dotnet restore SpaceTangent.Core.sln --locked-mode

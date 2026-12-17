@@ -1,6 +1,6 @@
 # SpaceTangent Core
 
-SpaceTangent Core is an engine-independent C# library for evaluating astronomical positions, velocities, orbits, and reference frames. It powers the [SpaceTangent desktop simulator](https://github.com/DustFinch/space-tangent) and targets .NET 8.
+SpaceTangent Core is an engine-independent C# library for evaluating astronomical positions, velocities, orbits, and reference frames. It powers the [SpaceTangent desktop simulator](https://github.com/DustFinch/space-tangent) and targets .NET 10.
 
 The [supported-contract matrix](docs/COMPATIBILITY.md) describes format subsets, scientific evidence and native/engine integration limits. [Pinned data and coverage](docs/TEST_DATA_AND_COVERAGE.md) explains how to reproduce optional checks without treating skipped historical cases as verified compatibility.
 
@@ -54,7 +54,7 @@ Reference `SpaceTangent.Core` and `SpaceTangent.Contracts` from a .NET project, 
 
 ## Build and validate
 
-Install the .NET 8 runtime for the test suite, then run the following commands from the repository root.
+Install the .NET 10 SDK selected by `global.json`, then run the following commands from the repository root.
 
 ```powershell
 dotnet restore SpaceTangent.Core.sln --locked-mode

@@ -21,7 +21,6 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
-          dotnet-version: 8.0.x
 
       # The public JPL file is pinned by SHA-256, so the data-backed tests run without private archives.
       - name: Restore DE440 from cache
@@ -59,8 +58,8 @@ jobs:
           SPACETANGENT_DE440: ${{ github.workspace }}/.ci/de440.440
         run: |
           mkdir -p .ci/coverage
-          dotnet tool run coverlet -- tests/SpaceTangent.Core.Tests/bin/Release/net8.0/SpaceTangent.Core.Tests.dll \
-            --target dotnet --targetargs 'vstest tests/SpaceTangent.Core.Tests/bin/Release/net8.0/SpaceTangent.Core.Tests.dll /ResultsDirectory:.ci/coverage /Logger:trx' \
+          dotnet tool run coverlet -- tests/SpaceTangent.Core.Tests/bin/Release/net10.0/SpaceTangent.Core.Tests.dll \
+            --target dotnet --targetargs 'vstest tests/SpaceTangent.Core.Tests/bin/Release/net10.0/SpaceTangent.Core.Tests.dll /ResultsDirectory:.ci/coverage /Logger:trx' \
             --include '[SpaceTangent.Core]*' '[SpaceTangent.Contracts]*' --exclude-by-file '**/obj/**' \
             --format cobertura --output .ci/coverage/coverage.xml
           python scripts/testing/coverage_report.py .ci/coverage/coverage.xml \
