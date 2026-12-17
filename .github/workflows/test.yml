@@ -56,6 +56,9 @@ jobs:
             throw 'DE440 checksum mismatch.'
           }
       - run: dotnet publish src/SpaceTangent.Native --no-restore -c Release -o .ci/native
+      - name: Verify the published C ABI against the lunar reference state
+        shell: pwsh
+        run: ./scripts/testing/native-smoke.ps1 -Library .ci/native/SpaceTangentNative.dll -De440 .ci/de440.440
       - run: dotnet tool restore
       - name: Verify NativeAOT binding and collect managed ABI line coverage
         shell: pwsh

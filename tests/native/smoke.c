@@ -40,7 +40,9 @@ int wmain(int argc, wchar_t **argv) {
     st_state result = {0};
     if (state(handle, 2451545, 0, 301, 399, &result) != ST_OK)
         return failed("Could not query the Moon relative to Earth.");
-    if (fabs(result.x_km + 291608.38463343546) > 5e-6 ||
+    if (!isfinite(result.x_km) || !isfinite(result.y_km) || !isfinite(result.z_km) ||
+        !isfinite(result.vx_km_s) || !isfinite(result.vy_km_s) || !isfinite(result.vz_km_s) ||
+        fabs(result.x_km + 291608.38463343546) > 5e-6 ||
         fabs(result.y_km + 266716.83339423337) > 5e-6 ||
         fabs(result.z_km + 76102.48709990202) > 5e-6 ||
         fabs(result.vx_km_s - 0.64353138771903273) > 5e-10 ||
